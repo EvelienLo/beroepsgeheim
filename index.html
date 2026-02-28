@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beroepsgeheim – Oefenkaarten</title>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #e0f2fe, #c7d2fe);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+  }
+  h1 {
+    margin-bottom: 30px;
+    color: #1e40af;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+  }
+  canvas {
+    border-radius: 15px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+    cursor: pointer;
+    background: #ffffff;
+    transition: transform 0.3s;
+  }
+  canvas:hover {
+    transform: scale(1.02);
+  }
+  .buttons {
+    margin-top: 25px;
+    display: flex;
+    gap: 20px;
+  }
+  button {
+    padding: 12px 25px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    background-color: #4f46e5;
+    color: white;
+    transition: background-color 0.3s, transform 0.2s;
+  }
+  button:hover {
+    background-color: #3730a3;
+    transform: translateY(-2px);
+  }
+</style>
+</head>
+<body>
+
+<h1>Beroepsgeheim – Oefenkaarten</h1>
+<canvas id="kaartCanvas" width="700" height="350" tabindex="0"></canvas>
+<div class="buttons">
+  <button onclick="vorigeKaart()">← Vorige kaart</button>
+  <button onclick="volgendeKaart()">Volgende kaart →</button>
+</div>
+
+<script>
+const vragen = [
+  { vraag: "Het beroepsgeheim is het geheimhouden van alle vertrouwelijke informatie die je verkrijgt bij het uitoefenen van je beroep.", antwoord: "Waar", uitleg: "Alle vertrouwelijke informatie die je tijdens je beroep verneemt, moet geheim blijven." },
+  { vraag: "Medische, gevoelige en justitiële persoonsgegevens vallen onder het beroepsgeheim.", antwoord: "Waar", uitleg: "Gezondheidsgegevens, religieuze overtuigingen en justitiële feiten mogen niet worden doorverteld." },
+  { vraag: "Het moreel doel van het beroepsgeheim is onder andere het beschermen van het vertrouwen van de zorgvrager.", antwoord: "Waar", uitleg: "Geheimhouding zorgt voor wederzijds vertrouwen tussen zorgvrager en hulpverlener." },
+  { vraag: "Het juridisch doel van het beroepsgeheim is vastgelegd in een wet en schending kan leiden tot straf.", antwoord: "Waar", uitleg: "Schending kan bestraft worden met gevangenisstraf en een geldboete." },
+  { vraag: "Het beroepsgeheim stopt wanneer je van functie of beroep verandert.", antwoord: "Niet waar", uitleg: "Ook bij verandering van functie blijf je gebonden aan het beroepsgeheim." },
+  { vraag: "Het beroepsgeheim blijft gelden na het overlijden van een zorgvrager.", antwoord: "Waar", uitleg: "Het overlijden is geen reden om vertrouwelijke informatie te verspreiden." },
+  { vraag: "Wanneer een zorgvrager toestemming geeft om te spreken, vervalt automatisch het beroepsgeheim.", antwoord: "Niet waar", uitleg: "Het beroepsgeheim blijft gelden, ook wanneer de zorgvrager toestemming geeft." },
+  { vraag: "Gedeeld beroepsgeheim betekent dat je informatie mag delen die nodig is voor een aangepaste verzorging.", antwoord: "Waar", uitleg: "Geheimen die noodzakelijk zijn om het werk correct uit te voeren, mogen gedeeld worden met collega’s." },
+  { vraag: "Binnen hetzelfde zorgteam geldt gedeeld beroepsgeheim.", antwoord: "Waar", uitleg: "Informatie mag gedeeld worden binnen het team indien dit nodig is voor goede hulpverlening." },
+  { vraag: "Ten opzichte van een vreemd team geldt het beroepsgeheim.", antwoord: "Waar", uitleg: "Informatie mag niet gedeeld worden met personen buiten het betrokken team." },
+  { vraag: "Ook directie en administratief personeel zijn gebonden aan beroepsgeheim voor wat zij horen of zien.", antwoord: "Waar", uitleg: "Zij mogen enkel beschikken over noodzakelijke gegevens en mogen deze niet verder vertellen." },
+  { vraag: "Tegenover de zorgvrager bestaat geen beroepsgeheim.", antwoord: "Waar", uitleg: "De zorgvrager moet ingelicht worden over zijn toestand binnen de eigen bevoegdheid." },
+  { vraag: "Een arts mag tijdelijk zwijgen indien dit in het belang is van de zorgvrager.", antwoord: "Waar", uitleg: "Wanneer de zorgvrager bijvoorbeeld te zwak is om de waarheid te verwerken." },
+  { vraag: "Vanaf 15 jaar kan een minderjarige geheimhouding eisen tegenover zijn ouders.", antwoord: "Waar", uitleg: "Vanaf 15 jaar kan het kind het recht op geheimhouding laten gelden." },
+  { vraag: "Getuigen voor een rechtbank is een situatie waarin je het beroepsgeheim mag doorbreken.", antwoord: "Waar", uitleg: "Wanneer je wordt opgeroepen om in rechte getuigenis af te leggen, mag je spreken." },
+  { vraag: "Bij een verhoor door de politie ben je verplicht je beroepsgeheim te doorbreken.", antwoord: "Niet waar", uitleg: "Spreekrecht geldt bij de rechtbank, niet bij een gewoon politieverhoor." },
+  { vraag: "Bij hulp aan mensen in nood heeft hulpverlening voorrang op het beroepsgeheim.", antwoord: "Waar", uitleg: "In noodsituaties geldt spreekplicht." },
+  { vraag: "Aangifte van een geboorte of overlijden is een vorm van meldingsplicht.", antwoord: "Waar", uitleg: "In deze situaties moet het beroepsgeheim doorbroken worden." },
+  { vraag: "Bij kennis van kindermisbruik in een noodsituatie mag het beroepsgeheim doorbroken worden.", antwoord: "Waar", uitleg: "Wanneer er gevaar is voor een minderjarige mag men spreken." },
+  { vraag: "Bij eigen verdediging van de hulpverlener kan het beroepsgeheim doorbroken worden.", antwoord: "Waar", uitleg: "Wanneer je zelf verdacht wordt, mag je spreken om je te verdedigen." },
+  { vraag: "Casus: Een zorgkundige hoort tijdens de ochtendzorg dat een bewoner diabetes heeft, maar een collega van het team weet dit nog niet. Mag ze dit delen met die collega?", antwoord: "Ja", uitleg: "Binnen hetzelfde team mag noodzakelijke informatie gedeeld worden voor goede verzorging." },
+  { vraag: "Casus: Een buurvrouw vraagt waarom een bewoner vaak naar het ziekenhuis moet. Mag de zorgkundige dit vertellen?", antwoord: "Nee", uitleg: "Informatie mag niet gedeeld worden met personen buiten het betrokken team." },
+  { vraag: "Casus: Een 16-jarige zorgvrager vraagt om zijn medische situatie niet aan zijn ouders te vertellen. Moet dit gerespecteerd worden?", antwoord: "Ja", uitleg: "Vanaf 15 jaar kan een minderjarige het recht op geheimhouding laten gelden." },
+  { vraag: "Casus: Een zorgkundige merkt tekenen van ouderenmishandeling en er is gevaar. Mag zij dit melden?", antwoord: "Ja", uitleg: "Bij een noodtoestand heeft hulpverlening voorrang op het beroepsgeheim." },
+  { vraag: "Casus: Een zorgkundige vertelt thuis herkenbare details over een bewoner. Is dit toegestaan?", antwoord: "Nee", uitleg: "Vertrouwelijke informatie die tijdens het beroep wordt vernomen, moet geheim blijven." }
+];
+
+let index = 0;
+let flipped = false;
+const canvas = document.getElementById('kaartCanvas');
+const ctx = canvas.getContext('2d');
+
+function tekenKaart() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const gradient = ctx.createLinearGradient(0,0,canvas.width,canvas.height);
+  gradient.addColorStop(0, '#f0f9ff');
+  gradient.addColorStop(1, '#dbeafe');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  ctx.shadowColor = 'rgba(0,0,0,0.25)';
+  ctx.shadowBlur = 15;
+  ctx.strokeStyle = '#93c5fd';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(10,10,canvas.width-20,canvas.height-20);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const cardNumber = `Vraag ${index+1} van ${vragen.length}`;
+
+  if(flipped){
+    ctx.fillStyle = '#1e3a8a';
+    ctx.font = '22px Segoe UI';
+    ctx.fillText(vragen[index].antwoord, canvas.width/2, canvas.height/2 - 15);
+
+    ctx.fillStyle = '#374151';
+    ctx.font = '18px Segoe UI';
+    wrapText(ctx, vragen[index].uitleg, canvas.width/2, canvas.height/2 + 25, canvas.width - 60, 26);
+  } else {
+    ctx.fillStyle = '#1e3a8a';
+    ctx.font = '20px Segoe UI';
+    wrapText(ctx, vragen[index].vraag, canvas.width/2, canvas.height/2 - 20, canvas.width - 60, 28);
+  }
+
+  ctx.fillStyle = '#4b5563';
+  ctx.font = '16px Segoe UI';
+  ctx.fillText('(Klik om om te draaien)', canvas.width/2, canvas.height - 50);
+  ctx.fillText(cardNumber, canvas.width/2, canvas.height - 25);
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(' ');
+  let line = '';
+  let lines = [];
+  words.forEach(word => {
+    const testLine = line + word + ' ';
+    if(ctx.measureText(testLine).width > maxWidth && line !== '') {
+      lines.push(line.trim());
+      line = word + ' ';
+    } else {
+      line = testLine;
+    }
+  });
+  lines.push(line.trim());
+  const totalHeight = lines.length * lineHeight;
+  let offsetY = y - totalHeight/2 + lineHeight/2;
+  lines.forEach(l => { ctx.fillText(l, x, offsetY); offsetY += lineHeight; });
+}
+
+canvas.addEventListener('click', () => { flipped = !flipped; tekenKaart(); });
+canvas.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' ') { flipped=!flipped; tekenKaart(); }});
+
+function volgendeKaart(){ index=(index+1)%vragen.length; flipped=false; tekenKaart(); }
+function vorigeKaart(){ index=(index-1+vragen.length)%vragen.length; flipped=false; tekenKaart(); }
+
+tekenKaart();
+</script>
+
+</body>
+</html>
